@@ -1,0 +1,20 @@
+# Never include local secrets or credentials in a direct Vercel CLI deployment.
+.env
+.env.*
+*.pem
+*.p12
+*firebase-adminsdk*.json
+*service-account*.json
+*serviceAccount*.json
+*credential*.json
+
+# Local tooling and generated output
+.git/
+.github/
+.firebase/
+node_modules/
+.next/
+out/
+dist/
+build/
+*.log

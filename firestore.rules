@@ -1,0 +1,70 @@
+rules_version = '2';
+// ─────────────────────────────────────────────────────────────────────────────
+// Firestore Security Rules  –  ToolDiePrep
+//
+// Policy:
+//   subjects, topics, questions  → public read; admin-only write
+//   draftQuestions, adminJobs    → admin-only read + write
+//   users/{uid}                  → owner read/write (profile); no other access
+//   users/{uid}/bookmarks        → owner read/write
+//   users/{uid}/progress         → owner read/write
+//
+// "Admin" is determined by a custom claim { admin: true } set by the
+// Admin SDK. See /api/auth/me which stamps isAdmin on the profile doc,
+// but the RULES use the token claim (more secure).
+// ─────────────────────────────────────────────────────────────────────────────
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helper functions ───────────────────────────────────────────────────
+    function isSignedIn()  { return request.auth != null; }
+    function isOwner(uid)  { return isSignedIn() && request.auth.uid == uid; }
+    // Admin claim is set via firebase-admin.auth().setCustomUserClaims()
+    // (we do this in /api/auth/me when ADMIN_EMAILS matches).
+    function isAdmin()     { return isSignedIn() && request.auth.token.admin == true; }
+
+    // ── Published content (public read) ────────────────────────────────────
+    match /subjects/{subjectId} {
+      allow read:  if true;
+      allow write: if isAdmin();
+    }
+
+    match /topics/{topicId} {
+      allow read:  if true;
+      allow write: if isAdmin();
+    }
+
+    match /questions/{questionId} {
+      allow read:  if true;
+      allow write: if isAdmin();
+    }
+
+    match /studyDocuments/{docId} {
+      allow read:  if true;
+      allow write: if isAdmin();
+    }
+
+    // ── Draft + pipeline content (admin only) ───────────────────────────────
+    match /draftQuestions/{draftId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /adminJobs/{jobId} {
+      allow read, write: if isAdmin();
+    }
+
+    // ── User profiles (owner only) ──────────────────────────────────────────
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+
+      match /bookmarks/{questionId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /progress/{questionId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+  }
+}
+

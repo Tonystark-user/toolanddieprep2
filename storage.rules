@@ -1,0 +1,34 @@
+rules_version = '2';
+// ─────────────────────────────────────────────────────────────────────────────
+// Firebase Storage Security Rules  –  ToolDiePrep
+//
+// Policy:
+//   source-files/**          → admin-only read + write  (raw PDFs, DOCX)
+//   diagrams/**              → public read; admin-only write
+//   users/{uid}/**           → owner read/write  (future avatar etc.)
+// ─────────────────────────────────────────────────────────────────────────────
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() { return request.auth != null; }
+    function isAdmin()    { return isSignedIn() && request.auth.token.admin == true; }
+    function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
+
+    // Raw source files uploaded by admin pipeline
+    match /source-files/{allPaths=**} {
+      allow read, write: if isAdmin();
+    }
+
+    // AI-generated diagrams (public read; admin write)
+    match /diagrams/{allPaths=**} {
+      allow read:  if true;
+      allow write: if isAdmin();
+    }
+
+    // Per-user assets (avatars, exports)
+    match /users/{uid}/{allPaths=**} {
+      allow read, write: if isOwner(uid);
+    }
+  }
+}
+
