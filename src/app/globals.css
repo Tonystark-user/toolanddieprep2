@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Design tokens ──────────────────────────────────────────────────────────── */
+@layer base {
+  :root {
+    /* Light mode (fallback; app defaults to dark) */
+    --background:         220 13% 95%;
+    --foreground:         220 10% 10%;
+    --card:               0 0% 100%;
+    --card-foreground:    220 10% 10%;
+    --popover:            0 0% 100%;
+    --popover-foreground: 220 10% 10%;
+    --primary:            192 91% 42%;   /* accent-500 */
+    --primary-foreground: 0 0% 100%;
+    --secondary:          220 13% 90%;
+    --secondary-foreground: 220 10% 20%;
+    --muted:              220 13% 90%;
+    --muted-foreground:   220 10% 45%;
+    --destructive:        0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border:             220 13% 82%;
+    --input:              220 13% 82%;
+    --ring:               192 91% 42%;
+    --radius:             0.5rem;
+  }
+
+  .dark {
+    /* Charcoal dark mode */
+    --background:         220 15% 7%;    /* charcoal-950 */
+    --foreground:         210 20% 92%;
+    --card:               220 14% 11%;   /* charcoal-900 */
+    --card-foreground:    210 20% 92%;
+    --popover:            220 14% 11%;
+    --popover-foreground: 210 20% 92%;
+    --primary:            188 85% 51%;   /* accent-400 */
+    --primary-foreground: 220 15% 7%;
+    --secondary:          220 13% 18%;
+    --secondary-foreground: 210 20% 85%;
+    --muted:              220 13% 15%;
+    --muted-foreground:   210 10% 55%;
+    --destructive:        0 63% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border:             220 13% 20%;
+    --input:              220 13% 15%;
+    --ring:               188 85% 51%;
+    --radius:             0.5rem;
+  }
+}
+
+@layer base {
+  * { @apply border-border; }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar       { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { @apply bg-transparent; }
+  ::-webkit-scrollbar-thumb { @apply bg-border rounded-full; }
+  ::-webkit-scrollbar-thumb:hover { @apply bg-muted-foreground; }
+}
+
+/* ── Utility classes ────────────────────────────────────────────────────────── */
+@layer utilities {
+  /* Shimmer skeleton */
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--muted)) 25%,
+      hsl(var(--muted-foreground) / 0.1) 50%,
+      hsl(var(--muted)) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2s linear infinite;
+  }
+
+  /* Card hover transition */
+  .card-hover {
+    @apply transition-all duration-200 ease-in-out
+           hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5
+           hover:-translate-y-0.5;
+  }
+
+  /* Accent text */
+  .text-accent { color: hsl(var(--primary)); }
+}
+
