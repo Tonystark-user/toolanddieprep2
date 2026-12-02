@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
+import { authFetch } from "@/lib/firebase/auth-fetch";
 import {
   Upload,
   FlaskConical,
@@ -40,7 +41,7 @@ export default function AdminPage() {
         const [reviewRes, jobsRes, subjectsRes] = await Promise.all([
           fetch("/api/admin/review?limit=1", { headers }),
           fetch("/api/admin/jobs", { headers }),
-          fetch("/api/subjects"),
+          authFetch("/api/subjects"),
         ]);
 
         const reviewData = reviewRes.ok ? await reviewRes.json() : {};

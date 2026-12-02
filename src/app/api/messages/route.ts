@@ -1,8 +1,8 @@
 // GET & POST /api/messages  –  User <-> Admin comment & message threads
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { adminAuth, adminDb } from "@/lib/firebase/admin";
-import { isAdminEmail } from "@/lib/auth/admin-guard";
+import { adminDb } from "@/lib/firebase/admin";
+import { isAdminEmail, verifyIdToken, authErrorResponse } from "@/lib/auth/admin-guard";
 import { rateLimit } from "@/lib/rate-limit";
 import type { MessageThread } from "@/lib/schemas";
 
@@ -12,24 +12,13 @@ const CreateMessageSchema = z.object({
   text:        z.string().trim().min(1, "Message cannot be empty").max(2000),
 });
 
-async function tryGetCaller(req: NextRequest): Promise<{ uid?: string; name?: string; isAdmin: boolean }> {
-  const authHeader = req.headers.get("authorization") ?? "";
-  if (!authHeader.startsWith("Bearer ")) return { isAdmin: false };
+export async function GET(req: NextRequest) {
   try {
-    const decoded = await adminAuth.verifyIdToken(authHeader.slice(7));
-    const email = decoded.email ?? "";
-    const name = decoded.name || email.split("@")[0] || "User";
-    return {
-      uid:     decoded.uid,
-      name,
-      isAdmin: decoded.admin === true || isAdminEmail(email, decoded.email_verified),
-    };
-  } catch {
-    return { isAdmin: false };
+    await verifyIdToken(req);
+  } catch (err) {
+    return authErrorResponse(err);
   }
-}
 
-export async function GET() {
   try {
     const snap = await adminDb
       .collection("messages")
@@ -59,14 +48,26 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  let caller;
   try {
-    const caller = await tryGetCaller(req);
+    const decoded = await verifyIdToken(req);
+    const email = decoded.email ?? "";
+    caller = {
+      uid:     decoded.uid,
+      name:    decoded.name || email.split("@")[0] || "User",
+      isAdmin: decoded.admin === true || isAdminEmail(email, decoded.email_verified),
+    };
+  } catch (err) {
+    return authErrorResponse(err);
+  }
+
+  try {
     const now = Date.now();
     const ref = adminDb.collection("messages").doc();
     const thread: MessageThread = {
       id:          ref.id,
       authorName:  body.authorName || caller.name || "Student",
-      ...(caller.uid ? { authorUid: caller.uid } : {}),
+      authorUid:   caller.uid,
       isAdmin:     caller.isAdmin,
       subjectName: body.subjectName || "General",
       text:        body.text,

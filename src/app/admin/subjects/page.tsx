@@ -19,6 +19,7 @@ import {
   Upload,
 } from "lucide-react";
 import type { Subject } from "@/lib/schemas";
+import { authFetch } from "@/lib/firebase/auth-fetch";
 
 export default function AdminSubjectsPage() {
   const { getIdToken } = useAuth();
@@ -35,7 +36,7 @@ export default function AdminSubjectsPage() {
   const loadSubjects = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/subjects");
+      const res = await authFetch("/api/subjects");
       if (res.ok) {
         const data = await res.json();
         setSubjects(data.subjects ?? []);

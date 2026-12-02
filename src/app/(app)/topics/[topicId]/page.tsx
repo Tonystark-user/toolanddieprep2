@@ -14,6 +14,7 @@ import { FilterPanel, type Filters } from "@/components/filters/FilterPanel";
 import { Button }        from "@/components/ui/button";
 import { Skeleton }      from "@/components/ui/skeleton";
 import type { Subject, Topic } from "@/lib/schemas";
+import { authFetch } from "@/lib/firebase/auth-fetch";
 
 export default function TopicPage() {
   const params  = useParams<{ topicId: string }>();
@@ -48,7 +49,7 @@ export default function TopicPage() {
         if (qData.questions.length > 0) {
           const { subjectId, topic: topicName } = qData.questions[0];
           const [subjectsRes, topicsRes2] = await Promise.all([
-            fetch("/api/subjects"),
+            authFetch("/api/subjects"),
             fetch(`/api/topics?subjectId=${subjectId}`),
           ]);
           const subjectsData = await subjectsRes.json() as { subjects: Subject[] };
