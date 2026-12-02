@@ -295,7 +295,7 @@ export default function SubjectHtmlUploadPage() {
           <iframe
             srcDoc={htmlContent}
             title={`${name} preview`}
-            sandbox="allow-scripts allow-same-origin"
+            sandbox="allow-scripts"
             className="w-full h-[600px] rounded-xl border border-border bg-background"
           />
         </section>

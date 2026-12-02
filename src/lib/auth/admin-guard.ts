@@ -57,8 +57,7 @@ export async function verifyIdToken(req: NextRequest) {
 export async function requireAdmin(req: NextRequest) {
   const decoded = await verifyIdToken(req);
 
-  const email = decoded.email?.toLowerCase() ?? "";
-  if (!ADMIN_EMAILS.has(email)) {
+  if (!isAdminEmail(decoded.email ?? "", decoded.email_verified)) {
     throw new AuthError(403, "Access denied: not in admin allowlist.");
   }
 
@@ -79,9 +78,10 @@ export function authErrorResponse(err: unknown) {
 
 /**
  * Checks whether a given email is in the admin allowlist.
- * Used by server components that render admin-only nav items.
+ * The email must be verified, otherwise anyone could register an allowlisted
+ * address and be treated as an admin.
  */
-export function isAdminEmail(email: string): boolean {
-  return ADMIN_EMAILS.has(email.toLowerCase());
+export function isAdminEmail(email: string, emailVerified: boolean | undefined): boolean {
+  return emailVerified === true && ADMIN_EMAILS.has(email.toLowerCase());
 }
 

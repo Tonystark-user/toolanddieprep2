@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Internal error" }, { status: 500 });
   }
 
-  const admin = isAdminEmail(decoded.email ?? "");
+  const admin = isAdminEmail(decoded.email ?? "", decoded.email_verified);
 
   // Stamp both the custom claim (used by Firestore/Storage security rules)
   // and the user doc flag (used as a UI hint).

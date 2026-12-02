@@ -27,7 +27,12 @@ export default function LoginPage() {
 function LoginForm() {
   const router       = useRouter();
   const searchParams = useSearchParams();
-  const redirect     = searchParams.get("redirect") ?? "/";
+  const rawRedirect  = searchParams.get("redirect") ?? "/";
+  // Only same-origin relative paths; blocks "//host", "/\host" and absolute URLs.
+  const redirect     =
+    rawRedirect.startsWith("/") && !rawRedirect.startsWith("//") && !rawRedirect.startsWith("/\\")
+      ? rawRedirect
+      : "/";
 
   const [email,    setEmail]    = useState("");
   const [password, setPassword] = useState("");

@@ -20,7 +20,7 @@ async function tryGetCaller(req: NextRequest): Promise<{ name?: string; isAdmin:
     const email = decoded.email ?? "";
     return {
       name:    decoded.name || email.split("@")[0] || "User",
-      isAdmin: decoded.admin === true || isAdminEmail(email),
+      isAdmin: decoded.admin === true || isAdminEmail(email, decoded.email_verified),
     };
   } catch {
     return { isAdmin: false };

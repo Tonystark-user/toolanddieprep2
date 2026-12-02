@@ -78,7 +78,7 @@ export default function SubjectDetailPage() {
         <iframe
           srcDoc={subject.htmlContent}
           title={subject.name}
-          sandbox="allow-scripts allow-same-origin"
+          sandbox="allow-scripts"
           className={
             fullscreen
               ? "flex-1 w-full rounded-xl border border-border bg-background"

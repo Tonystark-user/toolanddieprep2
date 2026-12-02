@@ -22,7 +22,7 @@ async function tryGetCaller(req: NextRequest): Promise<{ uid?: string; name?: st
     return {
       uid:     decoded.uid,
       name,
-      isAdmin: decoded.admin === true || isAdminEmail(email),
+      isAdmin: decoded.admin === true || isAdminEmail(email, decoded.email_verified),
     };
   } catch {
     return { isAdmin: false };
