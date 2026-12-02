@@ -18,6 +18,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import type { Subject } from "@/lib/schemas";
+import { authFetch } from "@/lib/firebase/auth-fetch";
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -47,7 +48,7 @@ export default function SubjectHtmlUploadPage() {
     if (!subjectId) return;
     setLoading(true);
     try {
-      const res = await fetch("/api/subjects");
+      const res = await authFetch("/api/subjects");
       if (!res.ok) throw new Error("Failed to load subjects");
       const data = await res.json();
       const found: Subject | undefined = (data.subjects ?? []).find(

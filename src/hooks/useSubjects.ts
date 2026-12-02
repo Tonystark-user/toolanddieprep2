@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import type { Subject } from "@/lib/schemas";
+import { authFetch } from "@/lib/firebase/auth-fetch";
 
 interface UseSubjectsReturn {
   subjects: Subject[];
@@ -22,8 +23,11 @@ export function useSubjects(): UseSubjectsReturn {
       return;
     }
     setLoading(true);
-    fetch("/api/subjects")
-      .then((r) => r.json())
+    authFetch("/api/subjects")
+      .then((r) => {
+        if (!r.ok) throw new Error("Failed to load subjects");
+        return r.json();
+      })
       .then((data: { subjects: Subject[] }) => {
         _cache = data.subjects;
         setSubjects(data.subjects);

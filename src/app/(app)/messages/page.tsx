@@ -14,6 +14,7 @@ import toast from "react-hot-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { MessageThread, Subject } from "@/lib/schemas";
+import { authFetch } from "@/lib/firebase/auth-fetch";
 
 function formatTime(ms: number): string {
   return new Date(ms).toLocaleString(undefined, {
@@ -50,8 +51,8 @@ export default function MessagesPage() {
   const loadData = useCallback(async () => {
     try {
       const [msgRes, subRes] = await Promise.all([
-        fetch("/api/messages"),
-        fetch("/api/subjects"),
+        authFetch("/api/messages"),
+        authFetch("/api/subjects"),
       ]);
       if (msgRes.ok) {
         const msgData = await msgRes.json();

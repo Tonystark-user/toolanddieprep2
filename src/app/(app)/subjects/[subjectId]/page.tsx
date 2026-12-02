@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ChevronRight, Maximize2, Minimize2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WebpageRenderer } from "@/components/subjects/WebpageRenderer";
+import { authFetch } from "@/lib/firebase/auth-fetch";
 import type { Subject } from "@/lib/schemas";
 
 export default function SubjectDetailPage() {
@@ -20,7 +21,8 @@ export default function SubjectDetailPage() {
     async function load() {
       setLoading(true);
       try {
-        const res = await fetch("/api/subjects");
+        const res = await authFetch("/api/subjects");
+        if (!res.ok) throw new Error("Failed to load subjects");
         const data = await res.json() as { subjects: Subject[] };
         const found = (data.subjects ?? []).find((s) => s.id === subjectId) ?? null;
         setSubject(found);

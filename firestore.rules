@@ -3,7 +3,8 @@ rules_version = '2';
 // Firestore Security Rules  –  ToolDiePrep
 //
 // Policy:
-//   subjects, topics, questions  → public read; admin-only write
+//   subjects                     → signed-in read; admin-only write
+//   topics, questions            → public read; admin-only write
 //   draftQuestions, adminJobs    → admin-only read + write
 //   users/{uid}                  → owner read/write (profile); no other access
 //   users/{uid}/bookmarks        → owner read/write
@@ -25,7 +26,7 @@ service cloud.firestore {
 
     // ── Published content (public read) ────────────────────────────────────
     match /subjects/{subjectId} {
-      allow read:  if true;
+      allow read:  if isSignedIn();
       allow write: if isAdmin();
     }
 

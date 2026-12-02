@@ -9,6 +9,7 @@ import { SubjectCard } from "@/components/dashboard/SubjectCard";
 import { Skeleton }  from "@/components/ui/skeleton";
 import { Button }    from "@/components/ui/button";
 import type { Subject } from "@/lib/schemas";
+import { authFetch } from "@/lib/firebase/auth-fetch";
 
 interface StatsData {
   totalSubjects:  number;
@@ -40,7 +41,7 @@ export default function DashboardPage() {
 
         const [statsRes, subjectsRes] = await Promise.all([
           fetch("/api/stats", { headers }),
-          fetch("/api/subjects"),
+          authFetch("/api/subjects"),
         ]);
 
         if (statsRes.ok) {
